@@ -1,0 +1,79 @@
+# ultiarr with its own search (Prowlarr) and torrent client (qBittorrent), connected automatically:
+#
+#     docker compose up -d      ->  http://localhost:8787
+#
+# Optional variables (shell, or a .env file next to this one):
+#   DATA_DIR   host folder for downloads and the media library (default ./data)
+#              It becomes /data inside every container: /data/downloads, /data/media/{movies,tv,anime}.
+#              Point Jellyfin/Plex at DATA_DIR/media. One folder keeps imports instant (hardlinks, no copying).
+#   PUID/PGID  user that owns the files (default 1000:1000)
+#   TZ         time zone (default Etc/UTC)
+#   ULTIARR_PORT  port for the web UI (default 8787)
+services:
+  ultiarr:
+    build: .
+    container_name: ultiarr
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      - ULTIARR_STACK_DIR=/stack
+    ports:
+      - "${ULTIARR_PORT:-8787}:8787"
+    volumes:
+      - ./config:/config
+      - ./stack:/stack
+      - ${DATA_DIR:-./data}:/data
+      # Already have a library that Sonarr/Radarr/Jellyfin use? Give ultiarr the same folders at the SAME
+      # path those apps see them at (left side: where it is on this machine, right side: the path inside
+      # Sonarr/Radarr). Then set those paths under Settings -> Library, or just let the sync find them.
+      # - /mnt/storage/tv:/tv
+      # - /mnt/storage/movies:/movies
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets ultiarr reach Ollama / LM Studio / Jellyfin on this machine
+    restart: unless-stopped
+
+  # Both start after ultiarr is healthy: on first run it writes their initial config and credentials.
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: ultiarr-prowlarr
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      - ./stack/prowlarr:/config
+    ports:
+      - "127.0.0.1:9696:9696"   # no login, so reachable from this machine only
+    depends_on:
+      ultiarr:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Lets Prowlarr reach sites that sit behind Cloudflare's browser check (1337x, EZTV, ...).
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: ultiarr-flaresolverr
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      - LOG_LEVEL=info
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: ultiarr-qbittorrent
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+      - WEBUI_PORT=8080
+    volumes:
+      - ./stack/qbittorrent:/config
+      - ${DATA_DIR:-./data}:/data
+    ports:
+      - "127.0.0.1:8091:8080"   # its own web UI (login in stack/credentials.txt)
+      - "6881:6881"
+      - "6881:6881/udp"
+    depends_on:
+      ultiarr:
+        condition: service_healthy
+    restart: unless-stopped

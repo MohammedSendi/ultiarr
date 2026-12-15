@@ -1,0 +1,89 @@
+/* Design tokens. Dark is the default; light is opt-in via [data-theme="light"]. */
+:root {
+  /* 4/8px spacing scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* Type: two body sizes plus headings */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --fs: 0.875rem; /* 14px body */
+  --fs-sm: 0.8125rem; /* 13px secondary */
+  --fs-h1: 1.5rem;
+  --fs-h2: 1.0625rem;
+  --lh: 1.5;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 232px;
+  --topbar-h: 52px;
+  --tabbar-h: 60px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: dark;
+  --bg: #0e1014;
+  --surface: #16191f;
+  --surface-2: #1e222a;
+  --surface-3: #282d37;
+  --border: #272c36;
+  --border-strong: #3a414e;
+  --text: #e9ebf0;
+  --text-muted: #9ba3b2;
+  --text-faint: #6d7585;
+  --accent: #8a97ff;
+  --accent-hover: #9daaff;
+  --accent-fg: #0d0f17;
+  --accent-soft: rgba(138, 151, 255, 0.14);
+  --accent-text: #a9b3ff;
+  --ok: #4cc38a;
+  --ok-soft: rgba(76, 195, 138, 0.14);
+  --ok-text: #6bd6a2;
+  --warn: #e5a83b;
+  --warn-soft: rgba(229, 168, 59, 0.14);
+  --warn-text: #f0bc5e;
+  --err: #f0716b;
+  --err-soft: rgba(240, 113, 107, 0.14);
+  --err-text: #ff938d;
+  --info-soft: rgba(120, 180, 255, 0.13);
+  --info-text: #8fc1ff;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --overlay: rgba(5, 6, 9, 0.66);
+  --focus: #b9c2ff;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eff1f5;
+  --surface-3: #e3e6ed;
+  --border: #e1e4ea;
+  --border-strong: #c5cad5;
+  --text: #171a21;
+  --text-muted: #596273;
+  --text-faint: #7d8696;
+  --accent: #4553d6;
+  --accent-hover: #3945c0;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(69, 83, 214, 0.1);
+  --accent-text: #3b48c4;
+  --ok: #1f9d63;
+  --ok-soft: rgba(31, 157, 99, 0.12);
+  --ok-text: #14774a;
+  --warn: #c98a12;
+  --warn-soft: rgba(201, 138, 18, 0.14);
+  --warn-text: #8a5c05;
+  --err: #d6453f;
+  --err-soft: rgba(214, 69, 63, 0.1);
+  --err-text: #b3302b;
+  --info-soft: rgba(30, 110, 220, 0.1);
+  --info-text: #1c5fb8;
+  --shadow: 0 12px 40px rgba(20, 24, 40, 0.16), 0 2px 8px rgba(20, 24, 40, 0.08);
+  --overlay: rgba(20, 24, 36, 0.42);
+  --focus: #4553d6;
+}
